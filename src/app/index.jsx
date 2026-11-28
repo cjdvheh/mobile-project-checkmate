@@ -9,6 +9,7 @@ import CategoryFilter from "../components/CategoryFilter";
 import CategoryManager from "../components/CategoryManager";
 import TaskInput from "../components/TaskInput";
 import TaskList from "../components/TaskList";
+import TaskEditModal from "../components/TaskEditModal";
 import useTodos from "../hooks/useTodos";
 
 export default function App() {
@@ -18,9 +19,11 @@ export default function App() {
     tasks, categories, visible,
     filter, setFilter, category, setCategory,
     addTask, toggleTask, removeTask,
+    editTask,
     addCategory, renameCategory, deleteCategory, moveCategory,
   } = useTodos();
   const [manageOpen, setManageOpen] = useState(false);
+  const [editing, setEditing] = useState(null);
 
   if (!loaded) {
     return (
@@ -53,6 +56,7 @@ export default function App() {
         categories={categories}
         onToggle={toggleTask}
         onRemove={removeTask}
+        onEdit={(item) => setEditing(item)}
       />
 
       <CategoryManager
@@ -63,6 +67,13 @@ export default function App() {
         onRename={renameCategory}
         onDelete={deleteCategory}
         onMove={moveCategory}
+      />
+
+      <TaskEditModal
+        task={editing}
+        categories={categories}
+        onSave={editTask}
+        onClose={() => setEditing(null)}
       />
     </View>
   );
