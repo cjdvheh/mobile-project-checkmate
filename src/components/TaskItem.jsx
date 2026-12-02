@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderColor: "#e0e1dc",
     backgroundColor: "#fff",
   },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 70 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 56 },
   check: {
     width: 24,
     height: 24,
@@ -67,10 +67,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   checkOn: { backgroundColor: "#171815", borderColor: "#171815" },
-  body: { flex: 1, paddingVertical: 12 },
-  title: { fontSize: 16, fontWeight: "700", color: "#20221e" },
+  // 한 화면에 할 일이 5개 이상 보이도록 카드 여백을 줄임
+  body: { flex: 1, paddingVertical: 8 },
+  title: { fontSize: 15, fontWeight: "700", color: "#20221e" },
   titleDone: { color: "#94978f", textDecorationLine: "line-through" },
-  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 6 },
+  meta: { flexDirection: "row", alignItems: "center", gap: 6, marginTop: 3 },
   dot: { width: 6, height: 6, borderRadius: 3 },
   metaText: { fontSize: 12, fontWeight: "600", color: "#676b63" },
   confirm: {

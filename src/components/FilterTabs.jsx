@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   tabs: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: 24,
+    marginTop: 14,
     gap: 20,
     borderBottomWidth: 1,
     borderBottomColor: "#dfe0db",
