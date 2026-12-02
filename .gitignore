@@ -32,6 +32,9 @@ yarn-error.*
 
 # local env files
 .env*.local
+.env
+.env.*
+!.env.example
 
 # typescript
 *.tsbuildinfo
@@ -42,14 +45,6 @@ example
 /ios
 /android
 
-# build outputs
-build/
-
-# native (prebuild 후 생성되는 폴더)
-android/.gradle
-ios/Pods
-
-# env (API 키 등 민감정보)
 .env
 .env.*
 !.env.example
