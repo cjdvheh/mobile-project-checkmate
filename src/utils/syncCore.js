@@ -11,10 +11,27 @@ export const STORAGE_VERSION = 2;
 // 헷갈리기 쉬운 글자(0/O, 1/I/L)를 뺀 동기화 코드 문자
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 
-export function generateSyncCode(random = Math.random) {
-  let code = "";
-  for (let i = 0; i < 8; i += 1) code += CODE_CHARS[Math.floor(random() * CODE_CHARS.length)];
-  return code;
+const ID_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
+
+// 암호학적 난수(crypto.getRandomValues)로 chars 중 n글자를 고른다. 나머지 편향이 없게 256의 배수 밖 값은 버린다.
+// shortcut: crypto가 없는 런타임에서는 Math.random으로 대신한다(예측 가능). 앱에서 보장하려면 expo-crypto 등으로 교체.
+export function randomChars(chars, n) {
+  const getBytes = globalThis.crypto?.getRandomValues
+    ? (len) => globalThis.crypto.getRandomValues(new Uint8Array(len))
+    : (len) => Uint8Array.from({ length: len }, () => Math.floor(Math.random() * 256));
+  const limit = 256 - (256 % chars.length);
+  let out = "";
+  while (out.length < n) {
+    for (const b of getBytes(n * 2)) {
+      if (b < limit && out.length < n) out += chars[b % chars.length];
+    }
+  }
+  return out;
+}
+
+// 12자 = 31^12 ≈ 7.9×10^17가지(약 59비트). 이미 쓰고 있는 8자 코드도 normalizeSyncCode가 그대로 받는다.
+export function generateSyncCode() {
+  return randomChars(CODE_CHARS, 12);
 }
 
 // 입력값 정리: 공백·하이픈 제거, 대문자. 형식이 맞지 않으면 null
@@ -23,8 +40,9 @@ export function normalizeSyncCode(input) {
   return /^[A-Z0-9]{6,20}$/.test(code) ? code : null;
 }
 
-export function newTaskId(now = Date.now(), random = Math.random) {
-  return `${now}-${Math.floor(random() * 36 ** 4).toString(36).padStart(4, "0")}`;
+// 기존 id: 더미 "1"~, MP2 Date.now() 숫자, MP3 "시각-4글자". 새 id는 뒤가 12글자라 기존 어떤 id와도 같을 수 없다.
+export function newTaskId(now = Date.now()) {
+  return `${now}-${randomChars(ID_CHARS, 12)}`;
 }
 
 // ---- 저장 데이터 정리 (MP2 형식 version 1 → 현재 형식 version 2) ----

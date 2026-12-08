@@ -14,6 +14,10 @@ import TaskEditModal from "../components/TaskEditModal";
 import SyncModal from "../components/SyncModal";
 import SyncCompareModal from "../components/SyncCompareModal";
 import ConflictNotice from "../components/ConflictNotice";
+import SaveErrorBanner from "../components/SaveErrorBanner";
+import MemoImportSheet from "../components/MemoImportSheet";
+import OcrReviewModal from "../components/OcrReviewModal";
+import useMemoImport from "../hooks/useMemoImport";
 import useTodos from "../hooks/useTodos";
 
 export default function App() {
@@ -28,12 +32,14 @@ export default function App() {
     syncStatus, pending, syncCode, user,
     createSyncCode, previewSyncCode, joinSyncCode, leaveSync, syncNow,
     conflicts, clearConflicts,
+    saveError,
   } = useTodos();
   const [manageOpen, setManageOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const [choice, setChoice] = useState(null); // 코드 연결 전 비교 결과
   const [refreshing, setRefreshing] = useState(false);
+  const memo = useMemoImport();
 
   if (!loaded) {
     return (
@@ -61,6 +67,12 @@ export default function App() {
     setChoice(null);
   };
 
+  // 고른 후보를 기존 addTask로 하나씩 추가. addTask는 맨 앞에 넣으므로 메모 순서가 유지되게 거꾸로 넣는다.
+  const saveMemo = async (titles, cat) => {
+    [...titles].reverse().forEach((t) => addTask(t, cat));
+    await memo.finish();
+  };
+
   const refresh = async () => {
     setRefreshing(true);
     await syncNow();
@@ -73,6 +85,7 @@ export default function App() {
 
       <View style={styles.top}>
         <Header onSettings={() => setSyncOpen(true)} />
+        {saveError && <SaveErrorBanner />}
         <SyncBar status={syncStatus} pending={pending} syncCode={syncCode} onPress={openSync} />
         <ProgressCard tasks={tasks} />
         <FilterTabs filter={filter} setFilter={setFilter} count={visible.length} />
@@ -82,7 +95,7 @@ export default function App() {
           setCategory={setCategory}
           onManage={() => setManageOpen(true)}
         />
-        <TaskInput categories={categories} onAdd={addTask} />
+        <TaskInput categories={categories} onAdd={addTask} onImport={memo.open} />
       </View>
 
       <TaskList
@@ -135,9 +148,19 @@ export default function App() {
         onCancel={() => setChoice(null)}
       />
 
+      <MemoImportSheet
+        visible={memo.sheetOpen}
+        busy={memo.busy}
+        permissionDenied={memo.permissionDenied}
+        onPick={memo.pick}
+        onClose={memo.closeSheet}
+      />
+
+      <OcrReviewModal result={memo.result} categories={categories} onSave={saveMemo} onClose={memo.finish} />
+
       <ConflictNotice
         conflicts={conflicts}
-        visible={!syncOpen && !choice && !editing && !manageOpen}
+        visible={!syncOpen && !choice && !editing && !manageOpen && !memo.sheetOpen && !memo.result}
         onClose={clearConflicts}
       />
     </View>

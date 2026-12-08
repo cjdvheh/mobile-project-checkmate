@@ -8,6 +8,7 @@ import {
 } from "../services/remote";
 import { compareLists } from "../utils/compareData";
 import { loadData, saveData } from "../utils/storage";
+import { countChars } from "../utils/text";
 import {
   ensureCategoriesExist, generateSyncCode, markPushed, mergeRemoteCategories, mergeRemoteTasks,
   newTaskId, normalizeSyncCode, normalizeTask, pendingCount, touch, visibleOnly,
@@ -35,6 +36,7 @@ export default function useTodos() {
   const [catsReady, setCatsReady] = useState(false);   // 서버 카테고리 첫 수신 여부
   const [pushing, setPushing] = useState(false);
   const [error, setError] = useState(false);
+  const [saveError, setSaveError] = useState(false); // 기기 저장(AsyncStorage) 실패 여부
   const [conflicts, setConflicts] = useState([]); // 다른 기기 변경이 내 미전송 변경을 덮은 항목
   const failedSig = useRef(null);
   const suppressConflicts = useRef(false); // 사용자가 직접 고른 연결 직후 첫 병합은 알리지 않음
@@ -78,7 +80,7 @@ export default function useTodos() {
     saveData({
       tasks: allTasks, categories: cats.categories, categoriesUpdatedAt: cats.updatedAt,
       categoriesDirty: cats.dirty, syncCode,
-    });
+    }).then((ok) => setSaveError(!ok));
   }, [loaded, allTasks, cats, syncCode]);
 
   // a) 온라인 여부 추적. 다시 온라인이 되면 실패했던 업로드도 재시도하도록 실패 표시를 지운다.
@@ -285,11 +287,16 @@ export default function useTodos() {
   const updateTask = (id, changes) =>
     setAllTasks((cur) => cur.map((t) => (t.id === id ? touch(t, changes) : t)));
 
-  const addTask = (title, cat) =>
+  // 빈 값이거나 100자를 넘으면 추가하지 않고 false
+  const addTask = (title, cat) => {
+    const text = title.trim();
+    if (!text || countChars(text) > 100) return false;
     setAllTasks((cur) => [
-      touch({ id: newTaskId(), title, category: cat, done: false, deleted: false, updatedAt: 0 }, {}),
+      touch({ id: newTaskId(), title: text, category: cat, done: false, deleted: false, updatedAt: 0 }, {}),
       ...cur,
     ]);
+    return true;
+  };
 
   const toggleTask = (id) =>
     setAllTasks((cur) => cur.map((t) => (t.id === id ? touch(t, { done: !t.done }) : t)));
@@ -299,7 +306,7 @@ export default function useTodos() {
 
   const editTask = (id, { title, category: cat }) => {
     const text = title.trim();
-    if (!text || text.length > 100) return false;
+    if (!text || countChars(text) > 100) return false;
     updateTask(id, { title: text, category: cat });
     return true;
   };
@@ -358,5 +365,6 @@ export default function useTodos() {
     syncStatus, pending, syncCode, user,
     createSyncCode, previewSyncCode, joinSyncCode, leaveSync, syncNow,
     conflicts, clearConflicts,
+    saveError,
   };
 }
