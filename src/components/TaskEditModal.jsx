@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import CategoryChip from "./CategoryChip";
+import { clampTitle } from "../utils/text";
 
 // key로 할 일마다 새로 만들어서, 열 때마다 입력값이 그 할 일로 초기화되게 함
 function Form({ task, categories, onSave, onClose }) {
@@ -20,7 +21,7 @@ function Form({ task, categories, onSave, onClose }) {
     <>
       <TextInput
         value={title}
-        onChangeText={(v) => setTitle(v.slice(0, 100))}
+        onChangeText={(v) => setTitle(clampTitle(v))}
         onSubmitEditing={save}
         returnKeyType="done"
         placeholder="무엇을 해야 하나요?"
@@ -56,7 +57,7 @@ export default function TaskEditModal({ task, categories, onSave, onClose }) {
 
   return (
     <Modal visible={!!task} transparent animationType="slide" statusBarTranslucent onRequestClose={onClose}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         <Pressable style={styles.backdrop} onPress={onClose} />
         <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
           <View style={styles.head}>
