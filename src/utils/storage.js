@@ -13,14 +13,16 @@ export async function loadData() {
   }
 }
 
-// 실패해도 앱이 멈추지 않게 console.warn만
+// 성공하면 true, 실패하면 false. 앱이 멈추지 않게 throw하지 않고, 로그에는 데이터 내용을 남기지 않는다.
 export async function saveData({ tasks, categories, categoriesUpdatedAt, categoriesDirty, syncCode }) {
   try {
     await AsyncStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({ version: STORAGE_VERSION, tasks, categories, categoriesUpdatedAt, categoriesDirty, syncCode })
     );
+    return true;
   } catch (e) {
-    console.warn("저장 실패", e);
+    console.warn("저장 실패:", e?.message ?? e);
+    return false;
   }
 }

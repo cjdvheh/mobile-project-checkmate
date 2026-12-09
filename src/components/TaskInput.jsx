@@ -2,8 +2,9 @@ import { useState } from "react";
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import CategoryChip from "./CategoryChip";
+import { clampTitle } from "../utils/text";
 
-export default function TaskInput({ categories, onAdd }) {
+export default function TaskInput({ categories, onAdd, onImport }) {
   const [title, setTitle] = useState("");
   const [picked, setPicked] = useState("");
 
@@ -22,13 +23,18 @@ export default function TaskInput({ categories, onAdd }) {
       <View style={styles.inputBox}>
         <TextInput
           value={title}
-          onChangeText={(v) => setTitle(v.slice(0, 100))}
+          onChangeText={(v) => setTitle(clampTitle(v))}
           onSubmitEditing={submit}
           returnKeyType="done"
           placeholder="무엇을 해야 하나요?"
           placeholderTextColor="#81867d"
           style={styles.input}
         />
+        {onImport && (
+          <Pressable onPress={onImport} hitSlop={4} style={styles.import} accessibilityRole="button" accessibilityLabel="메모 가져오기">
+            <Ionicons name="camera-outline" size={19} color="#4f534c" />
+          </Pressable>
+        )}
         <Pressable onPress={submit} style={styles.send} accessibilityLabel="할 일 추가">
           <Ionicons name="arrow-forward" size={18} color="#171815" />
         </Pressable>
@@ -60,6 +66,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
   },
   input: { flex: 1, paddingHorizontal: 10, paddingVertical: 8, fontSize: 14, fontWeight: "700", color: "#20221e" },
+  import: { width: 36, height: 36, marginRight: 6, borderRadius: 18, alignItems: "center", justifyContent: "center", backgroundColor: "#eeeee9" },
   send: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#d7e868", alignItems: "center", justifyContent: "center" },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 12 },
 });

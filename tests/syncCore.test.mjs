@@ -8,9 +8,11 @@ import {
 let n = 0;
 const test = (name, fn) => { fn(); n += 1; console.log("ok -", name); };
 
-test("동기화 코드: 8자, 헷갈리는 글자 없음, 입력 정리", () => {
+test("동기화 코드: 12자, 헷갈리는 글자 없음, 입력 정리, 기존 8자 코드 호환", () => {
   const c = generateSyncCode();
-  assert.match(c, /^[A-HJKMNP-Z2-9]{8}$/);
+  assert.match(c, /^[A-HJKMNP-Z2-9]{12}$/);
+  assert.equal(normalizeSyncCode(c), c);
+  assert.equal(normalizeSyncCode("ABCD-2345"), "ABCD2345");
   assert.equal(normalizeSyncCode(" abcd-2345 "), "ABCD2345");
   assert.equal(normalizeSyncCode("ab"), null);
   assert.equal(normalizeSyncCode("가나다라마바사"), null);
@@ -20,6 +22,10 @@ test("id는 문자열이고 겹치지 않음", () => {
   const ids = new Set(Array.from({ length: 500 }, () => newTaskId()));
   assert.equal(ids.size, 500);
   assert.equal(typeof [...ids][0], "string");
+  // 같은 시각에 만들어도 겹치지 않고, 기존 형식("시각-4글자", 숫자)과 모양이 달라 섞여도 겹치지 않음
+  const same = new Set(Array.from({ length: 1000 }, () => newTaskId(1700000000000)));
+  assert.equal(same.size, 1000);
+  assert.match(newTaskId(1700000000000), /^1700000000000-[0-9a-z]{12}$/);
 });
 
 test("MP2 저장 데이터(version 1) 마이그레이션", () => {
